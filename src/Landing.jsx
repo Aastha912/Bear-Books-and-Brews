@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import { img, sprite } from './data.js';
+import { useState, useEffect } from 'react';
+import { img, sprite, STORE, SHOP_DIR } from './data.js';
+import { renderLabel } from './label.js';
 import { sfx } from './sfx.js';
 
 const STEPS = [
@@ -20,6 +21,8 @@ const REGULARS = [
   [2, 'Marigold', 'The Sweet Tooth', 'There is a snack in every one of her orders.'],
   [7, 'Hazel', 'The Quiet One', 'Reads by the window and tips well.'],
 ];
+// Sticker shop teaser: two sheets as-is, two name labels shown with a sample name.
+const STICKER_SHOW = [['s-sheet1', 'Sticker Sheets', 'Café friends, books and treats'], ['s-sheet6', 'Sticker Sheets', 'Six sheets to collect'], ['s-label1', 'Cozy Labels', 'Add your own name'], ['s-label2', 'Cozy Labels', 'Print it, stick it, share it']];
 const lp = (n) => `/assets/landing_page/${n}.webp`;
 
 export default function Landing({ onPlay }) {
@@ -28,6 +31,12 @@ export default function Landing({ onPlay }) {
   const go = (d) => { sfx.click(); setLv((lv + d + LEVELS.length) % LEVELS.length); };
   const btn = (n) => ({ backgroundImage: `url(${img('ui/' + n)})` });
   const jump = () => sfx.click();
+  const [labels, setLabels] = useState({}); // label id -> preview with a sample name on it
+  useEffect(() => {
+    let live = true;
+    STORE.filter((i) => i.text && STICKER_SHOW.some(([id]) => id === i.id)).forEach((i) => renderLabel(i, 'Your name', 520).then((c) => { if (live) setLabels((p) => ({ ...p, [i.id]: c.toDataURL('image/png') })); }).catch(() => {}));
+    return () => { live = false; };
+  }, []);
   return (
     <div className="page">
       <nav className="bar-nav" aria-label="Sections">
@@ -35,6 +44,7 @@ export default function Landing({ onPlay }) {
         <a href="#how" onClick={jump}>How to play</a>
         <a href="#grow" onClick={jump}>Levels</a>
         <a href="#regulars" onClick={jump}>The regulars</a>
+        <a href="#stickers" onClick={jump}>Stickers</a>
       </nav>
 
       <header className="hero">
@@ -101,6 +111,22 @@ export default function Landing({ onPlay }) {
         </div>
       </section>
 
+      <section className="stickers" id="stickers">
+        <h2 className="display sec-title">Collect cozy stickers</h2>
+        <p className="reg-sub">Earn coins in the café, then spend them in the Shop on printable sticker sheets, wallpapers and name labels. Buy once, download any time.</p>
+        <div className="row">
+          {STICKER_SHOW.map(([id, title, line]) => (
+            <article key={id} className="stk">
+              <div className="stk-thumb"><img src={labels[id] || `${SHOP_DIR}/${id}.webp`} alt={title} loading="lazy" /></div>
+              <b className="display">{title}</b>
+              <span>{line}</span>
+            </article>
+          ))}
+        </div>
+        <p className="stk-note">Name labels let you type your own name and see it on the sticker before you download the PNG. The Sticker Shop opens after you complete Level 12.</p>
+        <button className="imgbtn" style={btn('btn_primary')} onClick={play}>Play</button>
+      </section>
+
       <footer className="foot">
         <img className="foot-img" src={lp('footer')} alt="" />
         <div className="sitefoot">
@@ -113,6 +139,7 @@ export default function Landing({ onPlay }) {
             <a href="#how" onClick={jump}>How to play</a>
             <a href="#grow" onClick={jump}>Levels</a>
             <a href="#regulars" onClick={jump}>The regulars</a>
+            <a href="#stickers" onClick={jump}>Stickers</a>
           </nav>
           <div className="sf-bottom">
             <p className="sf-copy">© {new Date().getFullYear()} Bear Books &amp; Brews</p>

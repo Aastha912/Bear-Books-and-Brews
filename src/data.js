@@ -21,10 +21,10 @@ export const DOOR = toStage(710, 869);
 export const ROSTER = { 1: ['normal', 'angry'], 2: ['happy'], 3: ['normal', 'happy', 'angry'], 4: ['normal', 'happy'], 5: ['angry'], 6: ['normal'], 7: ['happy'], 8: ['angry'] };
 export const sprite = (id, mood) => { const m = ROSTER[id]; return img(`customers/customer_${id}_${m.includes(mood) ? mood : m[0]}`); };
 export const ITEMS = [
-  { k: 'book_red', p: 'items/book_red', price: 12 }, { k: 'book_blue', p: 'items/book_blue', price: 12 },
-  { k: 'book_green', p: 'items/book_green', price: 12 }, { k: 'drink_coffee', p: 'items/drink_coffee', price: 8 },
+  { k: 'book_red', p: 'items/book_red', price: 8 }, { k: 'book_blue', p: 'items/book_blue', price: 8 },
+  { k: 'book_green', p: 'items/book_green', price: 8 }, { k: 'drink_coffee', p: 'items/drink_coffee', price: 8 },
   { k: 'drink_tea', p: 'items/drink_tea', price: 8 }, { k: 'snack_cookie', p: 'items/snack_cookie', price: 5 },
-  { k: 'drink_cocoa', p: 'items/drink_cocoa', price: 10, unlock: 'counter1' }, { k: 'book_gold', p: 'items/book_gold', price: 30, unlock: 'shelf2' },
+  { k: 'drink_cocoa', p: 'items/drink_cocoa', price: 8, unlock: 'counter1' }, { k: 'book_gold', p: 'items/book_gold', price: 10, unlock: 'shelf2' },
 ];
 // ---------------------------------------------------------------------------------------------
 // 16 levels, three café walls (6 + 5 + 5):
@@ -57,6 +57,16 @@ export const UPGRADES = [
 ];
 export const cost = (u, f) => u.cost ?? f.firstCost;
 export const copiesOf = (u) => u.copies;
+// Reminder for the shop: the priciest upgrade you can afford right now, or (if none) the cheapest one to save up for.
+export const shopTip = (owned, coins, reach, flags) => {
+  const tier = tierOf(owned, reach);
+  const open = UPGRADES.filter((u) => u.tier <= tier && u.copies.some((c) => !owned.includes(c)));
+  if (!open.length) return null;
+  const by = [...open].sort((a, b) => cost(a, flags) - cost(b, flags));
+  const afford = by.filter((u) => cost(u, flags) <= coins);
+  if (afford.length) { const u = afford[afford.length - 1]; return { afford: true, name: u.name, price: cost(u, flags), coins }; }
+  const u = by[0]; return { afford: false, name: u.name, price: cost(u, flags), coins, need: cost(u, flags) - coins };
+};
 export const COPIES = UPGRADES.flatMap((u) => u.copies);
 export const tierCopies = (t) => UPGRADES.filter((u) => u.tier === t).flatMap((u) => u.copies);
 // Which Level 1 copy each Level 2 copy replaces (it takes that piece's place in the café).
@@ -69,26 +79,26 @@ const T3 = { w: 200, h: 148 };
 const at = (ax, ay, w = T3.w, h = T3.h) => ({ x: ax - w / 2, y: ay - h, w, h }); // ax, ay = bottom-centre of the piece
 export const PIECES = [
   // Level 1
-  { copy: 'shelf1', sprite: 'shelf1', el: { x: 670, y: 17, w: 209, h: 314 } },
+  { copy: 'shelf1', sprite: 'shelf1', el: { x: 670, y: 31, w: 209, h: 314 } },
   { copy: 'frames1', sprite: 'frame1', el: { x: 448, y: 209, w: 85, h: 92 } }, { copy: 'frames1x2', sprite: 'frames1', el: { x: 1345, y: 189, w: 152, h: 179 } },
   { copy: 'lamp1', sprite: 'lamp1', el: { x: 825, y: 743, w: 122, h: 207 } },
   { copy: 'planter1', sprite: 'planter1', el: { x: 919, y: 684, w: 242, h: 364 } },
   { copy: 'tables1', sprite: 'table1', el: at(1190, 765, 290, 178) }, { copy: 'tables1x2', sprite: 'table1', el: at(930, 595, 290, 178) },
   { copy: 'decor1', sprite: 'fence1', el: { x: 175, y: 414, w: 462, h: 429 } }, { copy: 'decor1', sprite: 'patio1', el: { x: 1164, y: 566, w: 542, h: 470 } },
-  { copy: 'bar1', sprite: 'bar1', el: { x: 1367, y: 341, w: 319, h: 226 } },
+  { copy: 'bar1', sprite: 'bar1', el: { x: 1367, y: 355, w: 319, h: 226 } },
   { copy: 'nook1', sprite: 'nook1', el: { x: 242, y: 171, w: 463, h: 427 } },
-  { copy: 'counter1', sprite: 'counter1', el: { x: 871, y: 26, w: 577, h: 443 } },
+  { copy: 'counter1', sprite: 'counter1', el: { x: 871, y: 40, w: 577, h: 443 } },
   // Level 2
   { copy: 'window2', sprite: 'window2', el: { x: 465, y: 267, w: 221, h: 169 } },
   { copy: 'lamp2', sprite: 'lamp', el: { x: 825, y: 743, w: 126, h: 213 } },
   { copy: 'planter2', sprite: 'planter2', el: { x: 907, y: 691, w: 272, h: 343 } },
   { copy: 'frames2', sprite: 'frames2', el: { x: 434, y: 206, w: 113, h: 97 } }, { copy: 'frames2x2', sprite: 'frames2', el: { x: 1365, y: 230, w: 113, h: 97 } },
   { copy: 'decor2', sprite: 'entrance2', el: { x: 129, y: 439, w: 818, h: 540 } }, { copy: 'decor2', sprite: 'patio2', el: { x: 1105, y: 481, w: 668, h: 580 } },
-  { copy: 'shelf2', sprite: 'shelf2', el: { x: 611, y: 38, w: 236, h: 315 } },
-  { copy: 'bar2', sprite: 'bar2', el: { x: 1332, y: 361, w: 333, h: 192 } },
+  { copy: 'shelf2', sprite: 'shelf2', el: { x: 611, y: 52, w: 236, h: 315 } },
+  { copy: 'bar2', sprite: 'bar2', el: { x: 1332, y: 375, w: 333, h: 192 } },
   { copy: 'nook2', sprite: 'nook2', el: { x: 233, y: 225, w: 430, h: 306 } },
   { copy: 'tables2', sprite: 'table1b', el: at(1190, 765, 280, 207) }, { copy: 'tables2x2', sprite: 'table1b', el: at(930, 595, 280, 207) },
-  { copy: 'counter2', sprite: 'counter2', el: { x: 853, y: 54, w: 554, h: 401 } },
+  { copy: 'counter2', sprite: 'counter2', el: { x: 853, y: 68, w: 554, h: 401 } },
 ].map((p, i) => ({ ...p, id: `${p.copy}:${i}` }));
 export const ownedCount = (owned) => owned.filter((id) => COPIES.includes(id)).length;
 export const TOTAL_COPIES = COPIES.length;
@@ -116,4 +126,19 @@ export const BOOSTS = [
   { id: 'time', name: 'Extra time', tag: '+10s', cost: 60, icon: 'icons/clock' },
   { id: 'patience', name: 'Calm guests', tag: '+8s', cost: 50, icon: 'icons/heart' },
   { id: 'coin', name: 'Coin boost', tag: '×1.5', cost: 80, icon: 'ui/coin' },
+];
+
+// ---------------------------------------------------------------------------------------------
+// Shop (Home page) - downloadable PNGs you buy with coins, separate from the café Upgrades.
+// file = <SHOP_DIR>/<file> (full PNG), preview = <SHOP_DIR>/<id>.webp. Change the prices here.
+// Folder (inside public/) holding the preview .webp files and the full PNG downloads
+export const SHOP_DIR = '/assets/shopdownload';
+export const STORE_TABS = [['wallpapers', 'Wallpapers'], ['stickers', 'Stickers']];
+export const STORE = [
+  { id: 'w-street', tab: 'wallpapers', name: 'Café Street', note: 'Desktop · 1920×1080', price: 350, file: 'bbb-wallpaper-cafe-street.png' },
+  { id: 'w-garden', tab: 'wallpapers', name: 'Café Garden', note: 'Desktop · 1920×1080', price: 350, file: 'bbb-wallpaper-cafe-garden.png' },
+  { id: 'w-phone', tab: 'wallpapers', name: 'Café Phone', note: 'Phone · 941×1672', price: 300, file: 'bbb-wallpaper-phone.png' },
+  ...[1, 2, 3, 4, 5, 6].map((n) => ({ id: `s-sheet${n}`, tab: 'stickers', name: `Sticker Sheet ${n}`, note: 'Sheet · 1429×2000', price: 250, file: `bbb-sticker-sheet-${n}.png` })),
+  { id: 's-label1', tab: 'stickers', name: 'Cozy Label 1', note: 'Add your name · PNG', price: 200, file: 'bbb-sticker-label-1.png', crop: [144, 66, 1840, 1023], text: { x: 1015, y: 690, w: 650, h: 240 } },
+  { id: 's-label2', tab: 'stickers', name: 'Cozy Label 2', note: 'Add your name · PNG', price: 200, file: 'bbb-sticker-label-2.png', crop: [145, 20, 1782, 1030], text: { x: 975, y: 645, w: 830, h: 250 } },
 ];

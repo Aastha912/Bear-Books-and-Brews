@@ -33,3 +33,7 @@ export const sfx = {
   star: (i = 0) => tone(523 * Math.pow(1.26, i), 0.28, 'triangle', 0.09),
   day: () => { [392, 523].forEach((f, i) => tone(f, 0.18, 'triangle', 0.07, i * 0.1)); },
 };
+
+// Shop reminder messages on/off (saved on this device, shared by Home and Game)
+export const getReminders = () => { try { return localStorage.getItem('bbb-reminders') !== '0'; } catch { return true; } };
+export const setReminders = (v) => { try { localStorage.setItem('bbb-reminders', v ? '1' : '0'); } catch { /* ignore */ } };

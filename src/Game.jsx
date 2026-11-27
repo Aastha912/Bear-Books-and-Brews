@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
-import { img, sprite, ITEMS, PIECES, SLOTS, DOOR, DAY_LEN, goalOf, toStage, tierOf, gatedAfter, BOOST_TIME, BOOST_PATIENCE, BOOST_COIN, HOME_LEVELS } from './data.js';
+import { img, sprite, ITEMS, PIECES, SLOTS, DOOR, DAY_LEN, goalOf, toStage, tierOf, shopTip, gatedAfter, BOOST_TIME, BOOST_PATIENCE, BOOST_COIN, HOME_LEVELS } from './data.js';
 import PauseDialog from './PauseDialog.jsx';
 import { purchase } from './save.js';
 import Cafe from './Cafe.jsx';
 import ShopGrid from './ShopGrid.jsx';
 import { track } from './flags.js';
-import { sfx, setSound, getSound } from './sfx.js';
+import { sfx, setSound, getSound, getReminders } from './sfx.js';
 
 // The café owner beside the item tray: a face (public/assets/owner/owner_<face>.webp) and a little line for the dialogue cloud.
 const IDLE = [
@@ -84,14 +84,15 @@ function reducer(s, a) {
   }
 }
 
-export default function Game({ flags, start, reach, onSave, onHome, onNext }) {
+export default function Game({ hearts = 3, flags, start, reach, onSave, onHome, onNext }) {
   const [s, d] = useReducer(reducer, start, init);
   const [muted, setMuted] = useState(!getSound());
+  // leaving a level before it ends (Home / Restart) costs a heart too, so players cannot dodge the penalty
+  const quit = () => { if (s.phase === 'play' && !heartSpent.current) { heartSpent.current = true; onSave({ lostHeart: true }); } };
+  const heartSpent = useRef(false); // a failed level costs exactly one heart
   useEffect(() => { setSound(!muted); }, [muted]);
-  useEffect(() => { track('day_started', { day: start.day }); }, []);
-  useEffect(() => { onSave({ coins: s.coins, owned: s.owned, bought: s.bought }); }, [s.coins, s.owned, s.bought]);
-  useEffect(() => { if (s.phase === 'summary') onSave({ star: { day: s.day, n: s.stars } }); }, [s.phase]);
-  useEffect(() => { const id = setInterval(() => d({ type: 'tick', flags }), 100); return () => clearInterval(id); }, [flags]);
+  useEffect(() => { track('day_started', { day: start.day }); if (start.day === 1) track('level_started', { day: 1 }); }, []);  useEffect(() => { onSave({ coins: s.coins, owned: s.owned, bought: s.bought }); }, [s.coins, s.owned, s.bought]);
+  useEffect(() => { if (s.phase === 'summary') { onSave({ star: { day: s.day, n: s.stars } }); if (s.stars === 0 && !heartSpent.current) { heartSpent.current = true; onSave({ lostHeart: true }); } if (s.day === 1 && s.stars >= 1) track('level_completed', { day: 1 }); } }, [s.phase]);  useEffect(() => { const id = setInterval(() => d({ type: 'tick', flags }), 100); return () => clearInterval(id); }, [flags]);
   useEffect(() => { const k = (e) => { if (e.key === 'Escape' && !e.repeat) d({ type: 'pause' }); }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k); }, []);
   useEffect(() => {
     if (s.phase !== 'summary') return;
@@ -116,6 +117,10 @@ export default function Game({ flags, start, reach, onSave, onHome, onNext }) {
   const hurry = s.t < 10 && s.phase === 'play';
   useEffect(() => { if (hurry) say('shock', 'Hurry! Time is almost up!', 3200); }, [hurry]);
 
+  // shop reminder toast (like the Home page): shows now and then while playing
+  const tip = shopTip(s.owned, s.coins, reach, flags);
+  const [tipOn, setTipOn] = useState(false);
+  useEffect(() => { let off; const show = () => { setTipOn(true); off = setTimeout(() => setTipOn(false), 7000); }; const first = setTimeout(show, 12000); const id = setInterval(() => { clearTimeout(off); show(); }, 30000); return () => { clearTimeout(first); clearInterval(id); clearTimeout(off); }; }, []);
   const goal = goalOf(s.day), tier = tierOf(s.owned, reach);
   const lockNext = s.phase === 'summary' && s.stars > 0 && gatedAfter(s.day, s.owned);
   const items = ITEMS.filter((i) => !i.unlock || s.owned.includes(i.unlock));
@@ -159,6 +164,12 @@ export default function Game({ flags, start, reach, onSave, onHome, onNext }) {
         <div className="buddy-text display" key={buddy.n}>{buddy.text}</div>
         <div className="buddy-face"><img key={'b' + buddy.n} src={img(`owner/owner_${buddy.face}`)} alt="" /></div>
       </div>
+      {tip && tipOn && getReminders() && s.phase === 'play' && !s.paused && !s.shop && (
+        <button className="shoptip ingame display" onClick={() => { sfx.click(); d({ type: 'shop', v: true }); }} key={tip.name + tip.coins}>
+          <img src={img('owner/owner_excited')} alt="" />
+          <span>{tip.afford ? `You have ${tip.coins} coins! Grab the ${tip.name} (${tip.price}) from Upgrades!` : `Only ${tip.need} more coins for the ${tip.name}!`}</span>
+        </button>
+      )}
       <div className="tray">
         {items.map((i) => (
           <div key={i.k} className={'slot' + (s.sel === i.k ? ' on' : '')} onClick={() => pick(i.k)}>
@@ -182,10 +193,10 @@ export default function Game({ flags, start, reach, onSave, onHome, onNext }) {
         <button className="imgbtn" style={btn('btn_primary')} onClick={() => { sfx.click(); d({ type: 'shop', v: true }); }}>Upgrades</button>
         <button className="imgbtn sec" style={btn('btn_secondary')} onClick={() => { sfx.click(); d({ type: 'pause' }); }}>{s.paused ? 'Resume' : 'Pause'}</button>
         <button className="round" onClick={() => setMuted(!muted)} aria-label="Toggle sound"><img src={img(muted ? 'ui/icon_sound_off' : 'ui/icon_sound_on')} alt="" /></button>
-        <button className="round" onClick={() => { sfx.click(); onHome(); }} aria-label="Home"><img src={img('icons/house')} alt="" /></button>
+        <button className="round" onClick={() => { sfx.click(); quit(); onHome(); }} aria-label="Home"><img src={img('icons/house')} alt="" /></button>
       </div>
       {DEBUG && <div className="debug">patience {flags.patience}s · first upgrade {flags.firstCost} coins</div>}
-      {s.paused && !s.shop && s.phase === 'play' && <PauseDialog muted={muted} onSound={() => setMuted(!muted)} onContinue={() => { sfx.click(); d({ type: 'pause' }); }} onRestart={() => { sfx.click(); d({ type: 'restart' }); }} onHome={() => { sfx.click(); onHome(); }} />}
+      {s.paused && !s.shop && s.phase === 'play' && <PauseDialog muted={muted} onSound={() => setMuted(!muted)} onContinue={() => { sfx.click(); d({ type: 'pause' }); }} onRestart={() => { sfx.click(); if (s.phase === 'play') { onSave({ lostHeart: true }); if (hearts <= 1) { onHome(); return; } } d({ type: 'restart' }); }} onHome={() => { sfx.click(); quit(); onHome(); }} />}
       {s.shop && (
         <div className="overlay">
           <div className="shop">
@@ -204,14 +215,15 @@ export default function Game({ flags, start, reach, onSave, onHome, onNext }) {
             <div className="sg-in">
               <div className="st display">Level {s.day} done!</div>
               <div className="stars">{[0, 1, 2].map((i) => <img key={i} className={i < s.stars ? 'got' : ''} style={{ animationDelay: `${0.45 + i * 0.35}s` }} src={img(i < s.stars ? 'ui/star_full' : 'ui/star_empty')} alt="" />)}</div>
+              <img className="sb-bear" src={img(s.stars >= 2 ? 'owner/owner_excited' : 'owner/owner_cry')} alt="" />
               <div className="sb-desc display">{['So close!', 'Nice work!', 'Great job!', 'Perfect service!'][s.stars]}</div>
               {lockNext && <div className="sb-lock display">Collect all Level {s.day <= 6 ? 1 : 2} items in the shop to unlock Level {s.day + 1}!</div>}
-              <img className="sb-bear" src={img(s.stars >= 2 ? 'owner/owner_excited' : 'owner/owner_cry')} alt="" />
-              <div className="sb-mission">
-                <div className="sb-tag display">RESULTS</div>
+              <div className={'sb-mission' + (s.stars === 0 ? ' four' : '')}>
+                <div className="sb-tag display" style={{ backgroundImage: `url(${img('ui/btn_primary')})` }}>RESULTS</div>
                 <div className="chip"><img className="guest" src={sprite(3, 'happy')} alt="" /><b className="display">{s.served}/{goal}</b><small>Served</small></div>
                 <div className="chip coinchip"><img src={img('ui/coin')} alt="" /><b className="display">+{s.earned}</b><small>Coins</small></div>
                 <div className="chip"><img src={img('icons/star')} alt="" /><b className="display">{s.stars}/3</b><small>Stars</small></div>
+                {s.stars === 0 && <div className="chip heartchip"><img src={img('ui/heart_empty')} alt="" /><b className="display">-1</b><small>Heart</small></div>}
               </div>
               <div className="sb-actions">
                 <button className="imgbtn sec sb-home" style={btn('btn_secondary')} onClick={() => { sfx.click(); onHome(); }} aria-label="Home"><img className="hico" src={img('icons/house')} alt="" /></button>
