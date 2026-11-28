@@ -1,4 +1,5 @@
 import HeartGame from './HeartGame.jsx';
+import { track } from './flags.js';
 import CoinGame from './CoinGame.jsx';
 import CoinPopup from './CoinPopup.jsx';
 import HeartPopup from './HeartPopup.jsx';
