@@ -540,7 +540,7 @@ body{overflow:hidden}
 /* ---------- home: help button + how-to-play panel, owner greeting ---------- */
 .help-btn{position:absolute;right:122px;top:116px;z-index:2000}
 .help-btn img{width:auto;height:52px}
-.mp.helpinfo{width:680px}
+.mp.helpinfo{width:1120px;max-width:none;overflow:visible;padding:36px 52px 42px}
 .hp-steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;text-align:left}
 .hp-steps li{display:flex;align-items:center;gap:16px;background:rgba(169,113,75,.14);border-radius:20px;padding:10px 18px;font-size:22px;font-weight:700}
 .hp-steps li img{height:52px;width:52px;object-fit:contain;flex:none}
@@ -933,3 +933,73 @@ span.sbtn.owned{cursor:default}span.sbtn.owned:hover{transform:none}
 
 /* second note stacks under the coins reminder instead of covering it */
 .shoptip.second{top:226px}
+
+/* ---------- first-time home tour ---------- */
+.tour{position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:6000;pointer-events:none}
+.tour-block{position:absolute;inset:-3000px;pointer-events:auto;background:transparent}
+.tour-dim{position:absolute;inset:-3000px;background:rgba(60,35,20,.62);pointer-events:none}
+.tour-hole{position:absolute;border-radius:28px;pointer-events:none;box-shadow:0 0 0 4000px rgba(60,35,20,.62),0 0 0 5px #ffd36e,0 0 28px 10px rgba(255,200,90,.8);transition:left .35s cubic-bezier(.2,1.2,.4,1),top .35s cubic-bezier(.2,1.2,.4,1),width .35s,height .35s}
+.tour-card{position:absolute;display:flex;gap:16px;align-items:flex-start;box-sizing:border-box;padding:22px 26px 20px 18px;background:linear-gradient(#fffaf0,#fff0d2);border:6px solid var(--brown);border-radius:34px;box-shadow:0 14px 40px rgba(0,0,0,.4);pointer-events:auto;animation:pop .35s cubic-bezier(.2,1.5,.4,1)}
+.tour-pic{flex:none;width:110px;height:110px;object-fit:contain;filter:drop-shadow(0 4px 3px rgba(92,59,40,.3))}
+.tour-body{flex:1;min-width:0;color:var(--dark)}
+.tour-title{display:block;font-size:30px;line-height:1.1;margin-bottom:6px}
+.tour-body p{margin:0;font:800 18px/1.4 Nunito,sans-serif;opacity:.85}
+.tour-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}
+.tour-dots{display:flex;gap:8px;flex-wrap:nowrap}.tour-dots i{width:9px;height:9px;border-radius:50%;background:rgba(169,113,75,.3)}.tour-dots i.seen{background:rgba(169,113,75,.65)}.tour-dots i.on{background:#e5833a;transform:scale(1.35)}
+.tour-btns{display:flex;gap:8px}
+.tbtn{height:42px;padding:0 20px;border:0;border-radius:22px;cursor:pointer;color:#fff;font-size:20px;font-weight:700;text-shadow:0 2px 0 rgba(92,59,40,.4);background:linear-gradient(#ffb35c,#e5833a);box-shadow:0 4px 0 rgba(92,59,40,.25);transition:transform .15s}
+.tbtn:hover{transform:translateY(-2px)}.tbtn:active{transform:scale(.96)}
+.tbtn.ghost{background:none;box-shadow:none;color:var(--dark);text-shadow:none;opacity:.7;padding:0 12px}
+.tour-arrow{position:absolute;width:26px;height:26px;background:#fff6e2;border:6px solid var(--brown);transform:translateX(-50%) rotate(45deg)}
+.tour-arrow.up{top:-19px;border-right:0;border-bottom:0}.tour-arrow.down{bottom:-19px;border-left:0;border-top:0}
+
+/* welcome (hero) step: bigger card, big bear, more detail */
+.tour-card.hero{gap:30px;align-items:center;padding:38px 44px 30px 30px;border-radius:44px;border-width:8px}
+.tour-card.hero .tour-pic{width:260px;height:260px;filter:drop-shadow(0 8px 6px rgba(92,59,40,.35))}
+.tour-card.hero .tour-title{font-size:46px;margin-bottom:12px}
+.tour-card.hero .tour-body p{font-size:23px;line-height:1.45}
+.tour-card.hero .tour-body p.tour-sub{margin-top:16px;font-size:20px;opacity:1;color:var(--brown)}
+.tour-chips{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:12px}
+.tour-chips span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;height:96px;box-sizing:border-box;padding:8px 4px;border-radius:20px;background:rgba(229,131,58,.14);border:3px solid rgba(169,113,75,.35);font:800 17px Nunito,sans-serif;color:var(--dark);text-align:center}
+.tour-chips img{width:40px;height:40px;object-fit:contain}
+.tour-card.hero .tour-body p.tour-note{margin-top:14px;font-size:18px;opacity:.7}
+.tour-card.hero .tour-foot{margin-top:20px}
+.tour-card.hero .tour-dots{gap:12px}.tour-card.hero .tour-dots i{width:11px;height:11px}
+.tour-card.hero .tbtn{height:54px;padding:0 38px;font-size:26px;border-radius:28px}
+.tour-card.hero .tbtn.ghost{font-size:22px}
+
+/* hero card: title centred across the top, bear + text in a row underneath */
+.tour-card.hero{flex-direction:column;align-items:stretch;gap:14px}
+.tour-card.hero .tour-hero-title{text-align:center;font-size:50px;margin:0}
+.tour-row{display:flex;align-items:center;gap:30px;width:100%}
+.tour-card:not(.hero) .tour-row{align-items:flex-start;gap:16px}
+
+.hp-steps li{align-items:flex-start;font-size:20px;line-height:1.35}
+.hp-steps li img{margin-top:4px}
+.hp-steps li span{display:block}
+.hp-steps li b{display:block;font-size:26px;line-height:1.1;margin-bottom:3px;color:var(--brown)}
+
+/* How to play: bigger box, no scrollbars, roomy rows */
+.mp.helpinfo h2{font-size:56px;margin-bottom:24px}
+.mp.helpinfo h2 img{height:58px;width:58px}
+.mp.helpinfo .hp-steps{gap:16px}
+.mp.helpinfo .hp-steps li{padding:16px 26px;gap:22px;font-size:24px;line-height:1.4;border-radius:26px}
+.mp.helpinfo .hp-steps li img{height:68px;width:68px}
+.mp.helpinfo .hp-steps li b{font-size:32px;margin-bottom:4px}
+
+/* hero intro sits centred under the title, bear + tiles below */
+.tour-card.hero .tour-body p.tour-intro,.tour-card.hero p.tour-intro{margin:0 auto;max-width:760px;text-align:center;font:800 23px/1.45 Nunito,sans-serif;opacity:.85;color:var(--dark)}
+.tour-card.hero .tour-body p.tour-sub{margin-top:0}
+/* How to play: fixed-size box, list scrolls up/down only, scrollbar hidden */
+.mp.helpinfo{padding:30px 44px 34px}
+.mp.helpinfo h2{font-size:48px;margin-bottom:16px}
+.mp.helpinfo h2 img{height:50px;width:50px}
+.mp.helpinfo .hp-steps{max-height:640px;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;-ms-overflow-style:none;gap:12px}
+.mp.helpinfo .hp-steps::-webkit-scrollbar{display:none;width:0;height:0}
+.mp.helpinfo .hp-steps li{padding:12px 22px;gap:18px;font-size:22px;line-height:1.35}
+.mp.helpinfo .hp-steps li img{height:56px;width:56px}
+.mp.helpinfo .hp-steps li b{font-size:28px}
+
+/* How to play: icons vertically centred in each row */
+.mp.helpinfo .hp-steps li{align-items:center}
+.mp.helpinfo .hp-steps li img{margin-top:0;align-self:center}

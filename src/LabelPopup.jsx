@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { img } from './data.js';
 import { sfx } from './sfx.js';
 import { renderLabel, saveCanvas, labelFilename } from './label.js';
-
+import { track } from './flags.js';
 // Popup for a bought name-label sticker: type a name, see it on the sticker live, download the PNG.
 export default function LabelPopup({ item, name, onName, onClose }) {
   const [src, setSrc] = useState('');
@@ -14,11 +14,30 @@ export default function LabelPopup({ item, name, onName, onClose }) {
     return () => { live = false; };
   }, [item, name]);
   useEffect(() => { const k = (e) => { if (e.key === 'Escape') onClose(); }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k); }, [onClose]);
-  const download = async () => {
-    sfx.click(); setBusy(true);
-    try { const c = await renderLabel(item, name); await saveCanvas(c, labelFilename(item, name)); setErr(false); } catch { setErr(true); }
-    setBusy(false);
-  };
+const download = async () => {
+  sfx.click();
+  setBusy(true);
+
+  try {
+    const c = await renderLabel(item, name);
+    const success = await saveCanvas(c, labelFilename(item, name));
+
+    if (success) {
+      track('sticker_downloaded', {
+        item: item.id,
+        name: item.name,
+        type: 'label'
+      });
+      setErr(false);
+    } else {
+      setErr(true);
+    }
+  } catch {
+    setErr(true);
+  }
+
+  setBusy(false);
+};
   return (
     <div className="overlay label-overlay" onClick={(e) => { e.stopPropagation(); onClose(); }}>
       <section className="panel popup labelpopup" onClick={(e) => e.stopPropagation()}>

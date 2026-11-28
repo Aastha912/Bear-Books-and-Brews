@@ -1,11 +1,20 @@
 import { COPIES, UPGRADES, STORE, cost, copiesOf, tierOf } from './data.js';
-import { track } from './flags.js';
+import { track, unlockLevel } from './flags.js';
 
 const KEY = 'bbb-save-v2'; // v2: new 16-level shop. Old (v1) saves are ignored - they were from the 8-level game
 export const MAX_HEARTS = 3;               // lives the player can hold
 export const HEART_WAIT = 30 * 60 * 1000;  // every 30 min one heart comes back (until you hold 3)
-const blank = () => ({ coins: 0, owned: [], bought: false, stars: {}, hearts: MAX_HEARTS, refillAt: null, store: [] });
-
+const blank = () => ({
+  coins: 0,
+  owned: [],
+  bought: false,
+  stars: {},
+  hearts: MAX_HEARTS,
+  refillAt: null,
+  store: [],
+  level6CompletedTracked: false,
+  shopUnlockedTracked: false
+});
 export function loadSave() {
   let s = blank();
   try {
@@ -14,8 +23,8 @@ export function loadSave() {
     if (raw && typeof raw === 'object') s = { ...s, ...raw };
     s.owned = (s.owned || []).filter((id) => COPIES.includes(id));
     s.store = (s.store || []).filter((id) => STORE.some((x) => x.id === id));
-  s.hearts = Math.max(0, Math.min(MAX_HEARTS, Number.isFinite(s.hearts) ? s.hearts : MAX_HEARTS));
-  s = { ...s, ...regen(s, Date.now()) }; // hearts that came back while the game was closed
+    s.hearts = Math.max(0, Math.min(MAX_HEARTS, Number.isFinite(s.hearts) ? s.hearts : MAX_HEARTS));
+    s = { ...s, ...regen(s, Date.now()) }; // hearts that came back while the game was closed
   } catch { /* no saved game */ }
   // dev helper: ?debug&coins=5000
   try {
@@ -39,7 +48,11 @@ export function purchase(state, id, flags, reach = 1) {
 }
 
 // The Sticker Shop opens once Level 12 is completed (at least one star on it). ?debug opens it for testing.
-export const STICKER_LEVEL = 12;
+export let STICKER_LEVEL = 12;
+
+export const setStickerLevel = (level) => {
+  STICKER_LEVEL = level === 3 ? 3 : 12;
+};
 export const stickersOpen = (stars = {}) => (stars[STICKER_LEVEL] || 0) >= 1 || (() => { try { return new URLSearchParams(location.search).has('debug'); } catch { return false; } })();
 
 // Buying a downloadable from the Home shop. Returns the changed fields or null.

@@ -3,6 +3,7 @@ import { img, STORE, STORE_TABS, SHOP_DIR } from './data.js';
 import { sfx } from './sfx.js';
 import { renderLabel, downloadItem } from './label.js';
 import LabelPopup from './LabelPopup.jsx';
+import { track } from './flags.js';
 
 // Home "Shop": downloadable PNGs (wallpapers, stickers) bought with coins. Bought items can be downloaded any time.
 export default function StorePanel({ coins, bought = [], onBuy, onClose }) {
@@ -15,7 +16,25 @@ export default function StorePanel({ coins, bought = [], onBuy, onClose }) {
   useEffect(() => { let live = true; STORE.filter((i) => i.text && bought.includes(i.id)).forEach((i) => renderLabel(i, names, 560).then((c) => { if (live) setPreviews((p) => ({ ...p, [i.id]: c.toDataURL('image/png') })); }).catch(() => {})); return () => { live = false; }; }, [names, bought]);
   const [picked, setPicked] = useState(null); // label item whose popup is open
   const openLabel = (it) => { sfx.click(); setPicked(it); };
-  const saveItem = (it) => { sfx.click(); downloadItem(it).catch(() => sfx.wrong()); };
+ const saveItem = async (it) => {
+  sfx.click();
+
+  try {
+    const success = await downloadItem(it);
+
+    if (success) {
+      track('sticker_downloaded', {
+        item: it.id,
+        name: it.name,
+        type: it.tab
+      });
+    } else {
+      sfx.wrong();
+    }
+  } catch {
+    sfx.wrong();
+  }
+};
   const items = STORE.filter((i) => i.tab === tab);
   const count = (t) => `${STORE.filter((i) => i.tab === t && bought.includes(i.id)).length}/${STORE.filter((i) => i.tab === t).length}`;
   const tap = (it) => {

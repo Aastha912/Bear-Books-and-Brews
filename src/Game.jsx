@@ -91,8 +91,17 @@ export default function Game({ hearts = 3, flags, start, reach, onSave, onHome, 
   const quit = () => { if (s.phase === 'play' && !heartSpent.current) { heartSpent.current = true; onSave({ lostHeart: true }); } };
   const heartSpent = useRef(false); // a failed level costs exactly one heart
   useEffect(() => { setSound(!muted); }, [muted]);
-  useEffect(() => { track('day_started', { day: start.day }); if (start.day === 1) track('level_started', { day: 1 }); }, []);  useEffect(() => { onSave({ coins: s.coins, owned: s.owned, bought: s.bought }); }, [s.coins, s.owned, s.bought]);
-  useEffect(() => { if (s.phase === 'summary') { onSave({ star: { day: s.day, n: s.stars } }); if (s.stars === 0 && !heartSpent.current) { heartSpent.current = true; onSave({ lostHeart: true }); } if (s.day === 1 && s.stars >= 1) track('level_completed', { day: 1 }); } }, [s.phase]);  useEffect(() => { const id = setInterval(() => d({ type: 'tick', flags }), 100); return () => clearInterval(id); }, [flags]);
+  useEffect(() => {
+    track('day_started', { day: start.day });
+  }, []);
+
+  useEffect(() => { onSave({ coins: s.coins, owned: s.owned, bought: s.bought }); }, [s.coins, s.owned, s.bought]);
+  useEffect(() => {
+    if (s.phase === 'summary') {
+      onSave({ star: { day: s.day, n: s.stars } }); if (s.stars === 0 && !heartSpent.current) { heartSpent.current = true; onSave({ lostHeart: true }); } if (s.day === 1 && s.stars >= 1) track('level_completed', { day: 1 });
+      
+    }
+  }, [s.phase]); useEffect(() => { const id = setInterval(() => d({ type: 'tick', flags }), 100); return () => clearInterval(id); }, [flags]);
   useEffect(() => { const k = (e) => { if (e.key === 'Escape' && !e.repeat) d({ type: 'pause' }); }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k); }, []);
   useEffect(() => {
     if (s.phase !== 'summary') return;
@@ -108,10 +117,12 @@ export default function Game({ hearts = 3, flags, start, reach, onSave, onHome, 
     setBuddy((b) => ({ face, text, n: b.n + 1 }));
     talkT.current = setTimeout(() => { const [f, t] = IDLE[idleAt.current]; setBuddy((b) => ({ face: f, text: t, n: b.n + 1 })); }, ms);
   }, []);
-  useEffect(() => { const id = setInterval(() => { // every few seconds, if nothing else is being said, give a new tip
-    const c = sRef.current; if (Date.now() < talkUntil.current || c.phase !== 'play' || c.paused || c.shop) return;
-    idleAt.current = (idleAt.current + 1) % IDLE.length; const [f, t] = IDLE[idleAt.current]; setBuddy((b) => ({ face: f, text: t, n: b.n + 1 }));
-  }, 7000); return () => { clearInterval(id); clearTimeout(talkT.current); }; }, []);
+  useEffect(() => {
+    const id = setInterval(() => { // every few seconds, if nothing else is being said, give a new tip
+      const c = sRef.current; if (Date.now() < talkUntil.current || c.phase !== 'play' || c.paused || c.shop) return;
+      idleAt.current = (idleAt.current + 1) % IDLE.length; const [f, t] = IDLE[idleAt.current]; setBuddy((b) => ({ face: f, text: t, n: b.n + 1 }));
+    }, 7000); return () => { clearInterval(id); clearTimeout(talkT.current); };
+  }, []);
   useEffect(() => { if (s.served > seen.current.served) say(s.combo >= 3 ? 'excited' : 'lovely', s.combo >= 3 ? `Combo x${s.combo}! You're on fire!` : pickOne(['Yum! Thank you!', 'Perfect order!', 'They loved it!', 'Fresh and fast!']), 2300); seen.current.served = s.served; }, [s.served]);
   useEffect(() => { if (s.lost > seen.current.lost) say('cry', pickOne(['Oh no, a guest left...', 'Too slow! They walked out.']), 2600); seen.current.lost = s.lost; }, [s.lost]);
   const hurry = s.t < 10 && s.phase === 'play';
