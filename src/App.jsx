@@ -57,6 +57,7 @@ const level6Tracked = useRef(
   const [boostPick, setBoostPick] = useState([]);
   const [levelUp, setLevelUp] = useState(null);
   const [celebrate, setCelebrate] = useState(false);
+  const [shopOnHome, setShopOnHome] = useState(false);
   const [now, setNow] = useState(Date.now());
 
   // Prevent multiple experiment evaluations from rapid Play clicks.
@@ -262,6 +263,8 @@ if (
             onBuy={buy}
             onStage={(d) => setStage(d)}
             onBack={() => setScreen('landing')}
+            shopFirst={shopOnHome}
+            onShopOpened={() => setShopOnHome(false)}
           />
         )
         : (
@@ -293,7 +296,12 @@ if (
             setCelebrate(false);
             setScreen('home');
           }}
-          onStart={() => {
+          onShop={() => {
+            setCelebrate(false);
+            setShopOnHome(true);
+            setScreen('home');
+          }}
+          onRestart={() => {
             setCelebrate(false);
             setScreen('home');
             setStage(1);

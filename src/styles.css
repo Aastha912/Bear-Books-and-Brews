@@ -1007,10 +1007,22 @@ span.sbtn.owned{cursor:default}span.sbtn.owned:hover{transform:none}
 /* All levels complete */
 .complete-overlay{z-index:4200;background:rgba(60,35,20,.6)}
 .gc{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;animation:nodeIn .5s cubic-bezier(.2,1.4,.4,1)}
+.gc-card{position:relative;width:1500px}
 .gc-art{display:block;width:1500px;height:auto;border-radius:36px;filter:drop-shadow(0 18px 24px rgba(0,0,0,.4))}
 .gc .lu-burst{z-index:3;top:40%;width:1200px}
-.gc-text{position:absolute;z-index:2;left:25.5%;width:52%;top:21%;height:35%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px}
-.gc-cong{font-size:64px;line-height:1;color:#d9692b;text-shadow:0 3px 0 rgba(255,255,255,.8)}
-.gc-msg{font-size:33px;line-height:1.25;color:#5c3b28}
+.gc-text{position:absolute;z-index:2;left:25.5%;width:52%;top:21.5%;height:34.5%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.gc-stars{display:flex;align-items:flex-end;justify-content:center;gap:10px;height:66px;margin-bottom:12px}
+.gcs{display:block;line-height:0}
+.gcs img{width:52px;height:auto;display:block;animation:nodeIn .5s cubic-bezier(.2,1.4,.4,1) backwards;filter:drop-shadow(0 3px 0 rgba(92,59,40,.25))}
+.gcs.s1{transform:translateY(16px) rotate(-18deg)}
+.gcs.s2{transform:translateY(0)}
+.gcs.s2 img{width:66px}
+.gcs.s3{transform:translateY(16px) rotate(18deg)}
+.gc-arc{width:600px;height:auto;overflow:visible}
+.gc-arc text{font-size:64px;font-weight:700;fill:#d9692b;stroke:rgba(255,255,255,.9);stroke-width:7px;stroke-linejoin:round;paint-order:stroke}
+.gc-msg{font-size:36px;line-height:1.1;margin-top:2px;color:#5c3b28}
+.gc-shop{position:absolute;z-index:2;left:57%;transform:translateX(-50%);top:80%;width:400px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.gc-shopbtn{width:220px;height:76px;font-size:34px}
+.gc-shoptxt{font-size:23px;line-height:1.2;color:#5c3b28;text-shadow:0 0 6px #fff,0 0 10px #fff}
 .gc-actions{position:relative;z-index:2;display:flex;gap:28px}
 .gc-actions .lu-btn{margin-top:0}

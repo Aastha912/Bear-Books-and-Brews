@@ -1,5 +1,4 @@
 import HeartGame from './HeartGame.jsx';
-import { track } from './flags.js';
 import CoinGame from './CoinGame.jsx';
 import CoinPopup from './CoinPopup.jsx';
 import HeartPopup from './HeartPopup.jsx';
@@ -11,6 +10,7 @@ import StorePanel from './StorePanel.jsx';
 import Tour, { tourDone } from './Tour.jsx';
 import { stickersOpen, STICKER_LEVEL } from './save.js';
 import BoostPicker, { boostTotal } from './BoostPicker.jsx';
+import { track } from './flags.js';
 
 // Level spots (paw pads painted on the 1920x1080 board map), in order: level 1 is bottom-left, level 16 is the star arch top-right.
 // Tweak a spot here if you re-paint the map.
@@ -33,7 +33,7 @@ const HELP = [
 const SPOTS = [[541, 723], [668, 818], [880, 857], [1081, 847], [1277, 745], [1499, 679], [1056, 714], [887, 646], [693, 626], [740, 399], [900, 348], [932, 445], [1131, 486], [1386, 449], [1490, 361], [1553, 262]];
 
 export const fmtWait = (ms) => { const t = Math.ceil(ms / 1000); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
-export default function Home({ onBuyStore = () => {}, onCoins = () => {}, heartWait = 0, onHeart = () => {}, save, flags, boostPick = [], setBoostPick = () => {}, onBuy, onStage, onBack }) {
+export default function Home({ onBuyStore = () => {}, onCoins = () => {}, heartWait = 0, onHeart = () => {}, save, flags, boostPick = [], setBoostPick = () => {}, onBuy, onStage, onBack, shopFirst = false, onShopOpened = () => {} }) {
   const [muted, setMuted] = useState(!getSound());
   const [shop, setShop] = useState(false);
   const [store, setStore] = useState(false);
@@ -80,6 +80,8 @@ export default function Home({ onBuyStore = () => {}, onCoins = () => {}, heartW
   setStore(true);
 };
   const closeStore = () => { sfx.click(); setStore(false); };
+  // Coming from the "all levels complete" screen: open the Sticker Shop right away.
+  useEffect(() => { if (!shopFirst) return; if (storeOpen) { track('shop_opened'); setStore(true); } onShopOpened(); }, []);
   const openPanel = (k) => { sfx.click(); setPanel(k); };
   const closePanel = () => { sfx.click(); setPanel(null); };
 
