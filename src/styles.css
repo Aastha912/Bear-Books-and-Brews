@@ -1003,3 +1003,14 @@ span.sbtn.owned{cursor:default}span.sbtn.owned:hover{transform:none}
 /* How to play: icons vertically centred in each row */
 .mp.helpinfo .hp-steps li{align-items:center}
 .mp.helpinfo .hp-steps li img{margin-top:0;align-self:center}
+
+/* All levels complete */
+.complete-overlay{z-index:4200;background:rgba(60,35,20,.6)}
+.gc{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;animation:nodeIn .5s cubic-bezier(.2,1.4,.4,1)}
+.gc-art{display:block;width:1500px;height:auto;border-radius:36px;filter:drop-shadow(0 18px 24px rgba(0,0,0,.4))}
+.gc .lu-burst{z-index:3;top:40%;width:1200px}
+.gc-text{position:absolute;z-index:2;left:25.5%;width:52%;top:21%;height:35%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px}
+.gc-cong{font-size:64px;line-height:1;color:#d9692b;text-shadow:0 3px 0 rgba(255,255,255,.8)}
+.gc-msg{font-size:33px;line-height:1.25;color:#5c3b28}
+.gc-actions{position:relative;z-index:2;display:flex;gap:28px}
+.gc-actions .lu-btn{margin-top:0}

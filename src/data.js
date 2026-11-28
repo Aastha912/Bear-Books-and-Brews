@@ -52,7 +52,7 @@ export const UPGRADES = [
   card('lamp1', 'Lamp post', 1, 50), card('planter1', 'Stone planter', 1, 60), card('tables1', 'Round table', 1, 45, 2),
   card('decor1', 'Garden set', 1, 80), card('bar1', 'Window bar', 1, 95), card('nook1', 'Reading nook', 1, 105), card('counter1', 'Coffee counter', 1, 130),
   card('window2', 'Window seat', 2, 110), card('lamp2', 'Lamp post II', 2, 70, 1, 'lamp1'), card('planter2', 'Flower planter', 2, 80, 1, 'planter1'),
-  card('frames2', 'Wall frames II', 2, 45, 2, 'frames1'), card('decor2', 'Garden set II', 2, 110, 1, 'decor1'), card('shelf2', 'Bookshelf II', 2, 120, 1, 'shelf1'),
+  card('decor2', 'Garden set II', 2, 110, 1, 'decor1'), card('shelf2', 'Bookshelf II', 2, 120, 1, 'shelf1'),
   card('bar2', 'Window bar II', 2, 130, 1, 'bar1'), card('nook2', 'Reading nook II', 2, 140, 1, 'nook1'), card('tables2', 'Round table II', 2, 60, 2, 'tables1'), card('counter2', 'Café counter', 2, 170, 1, 'counter1'),
 ];
 export const cost = (u, f) => u.cost ?? f.firstCost;
@@ -92,7 +92,6 @@ export const PIECES = [
   { copy: 'window2', sprite: 'window2', el: { x: 465, y: 267, w: 221, h: 169 } },
   { copy: 'lamp2', sprite: 'lamp', el: { x: 825, y: 743, w: 126, h: 213 } },
   { copy: 'planter2', sprite: 'planter2', el: { x: 907, y: 691, w: 272, h: 343 } },
-  { copy: 'frames2', sprite: 'frames2', el: { x: 434, y: 206, w: 113, h: 97 } }, { copy: 'frames2x2', sprite: 'frames2', el: { x: 1365, y: 230, w: 113, h: 97 } },
   { copy: 'decor2', sprite: 'entrance2', el: { x: 129, y: 439, w: 818, h: 540 } }, { copy: 'decor2', sprite: 'patio2', el: { x: 1105, y: 481, w: 668, h: 580 } },
   { copy: 'shelf2', sprite: 'shelf2', el: { x: 611, y: 52, w: 236, h: 315 } },
   { copy: 'bar2', sprite: 'bar2', el: { x: 1332, y: 375, w: 333, h: 192 } },

@@ -5,12 +5,13 @@ import Landing from './Landing.jsx';
 import Home from './Home.jsx';
 import StagePopup from './StagePopup.jsx';
 import LevelUp from './LevelUp.jsx';
+import GameComplete from './GameComplete.jsx';
 import {
 loadSave, persist, purchase, purchaseStore, loseHeart,
 gainHeart, regen, MAX_HEARTS, setStickerLevel, STICKER_LEVEL
 } from './save.js';
 import { initFlags, variant, track, shopUnlock, flush } from './flags.js';
-import { BOOSTS, reachOf, tierOf } from './data.js';
+import { BOOSTS, HOME_LEVELS, reachOf, tierOf } from './data.js';
 
 function Stage({ children, back = '/assets/landing.webp', map = false }) {
   const [s, setS] = useState(1);
@@ -48,12 +49,14 @@ const level6Tracked = useRef(
   Boolean(save.level6CompletedTracked || (save.stars?.[6] || 0) >= 1)
 );
   const shopUnlockedTracked = useRef(Boolean(save.shopUnlockedTracked));
+  const allDoneShown = useRef(Boolean(save.allDone));
   const [day, setDay] = useState(1);
   const [run, setRun] = useState(0);
   const [stage, setStage] = useState(null);
   const [boost, setBoost] = useState({});
   const [boostPick, setBoostPick] = useState([]);
   const [levelUp, setLevelUp] = useState(null);
+  const [celebrate, setCelebrate] = useState(false);
   const [now, setNow] = useState(Date.now());
 
   // Prevent multiple experiment evaluations from rapid Play clicks.
@@ -132,6 +135,18 @@ const update = (patch) => {
     shopUnlockedTracked.current = true;
     track('shop_unlocked', { level: STICKER_LEVEL });
     updatedPatch.shopUnlockedTracked = true;
+  }
+
+  // Celebrate once when the last level is finished.
+  if (
+    updatedPatch.star?.day === HOME_LEVELS &&
+    updatedPatch.star.n >= 1 &&
+    !allDoneShown.current
+  ) {
+    allDoneShown.current = true;
+    updatedPatch.allDone = true;
+    track('all_levels_completed');
+    setTimeout(() => setCelebrate(true), 2400);
   }
 
   setSave((p) => {
@@ -270,6 +285,20 @@ if (
 
       {levelUp != null && (
         <LevelUp tier={levelUp} onClose={() => setLevelUp(null)} />
+      )}
+
+      {celebrate && (
+        <GameComplete
+          onHome={() => {
+            setCelebrate(false);
+            setScreen('home');
+          }}
+          onStart={() => {
+            setCelebrate(false);
+            setScreen('home');
+            setStage(1);
+          }}
+        />
       )}
 
       {stage != null && (
