@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🐻 Bear Books & Brews
+# Bear Books & Brews
 ### Do stickers and wallpapers keep players playing?
 
 **A cozy 16-level café game, with a Flagsmith A/B experiment on its reward shop.**
@@ -14,7 +14,7 @@
 
 <br/>
 
-[Play the game](#play-it) · [The experiment](#the-experiment) · [Results](#results) · [Run it](#run-it-locally) · [Team](#team)
+[Play the game](#play-it) · [Sneak peek](#sneak-peek) · [The experiment](#the-experiment) · [Results](#results) · [Run it](#run-it-locally) · [Team](#team)
 
 </div>
 
@@ -25,6 +25,15 @@
 **Live game: [bear-books-and-brews.vercel.app](https://bear-books-and-brews.vercel.app/)**
 
 Open it in a normal browser window (not several private windows, which count as new visitors) and try to get as far as you can. It works on phone and desktop.
+
+---
+
+## Sneak peek
+
+<img width="1920" height="910" alt="Screenshot 2026-11-28 194756" src="https://github.com/user-attachments/assets/ca387fd5-b115-4e56-b44f-e0ccde5b3bc3" />
+<img width="1777" height="897" alt="Screenshot 2026-11-28 160941" src="https://github.com/user-attachments/assets/aef260c4-85cd-421c-ba74-6c0093789e9c" />
+<img width="1920" height="909" alt="Screenshot 2026-11-28 202840" src="https://github.com/user-attachments/assets/26ab108a-9a7f-4fa9-a3c8-a94cae30efeb" />
+
 
 ---
 
@@ -114,7 +123,8 @@ Visitor opens game → gets anonymous ID → clicks Play
 
 These numbers come from the Flagsmith results page on **29 Nov 2026, 11:08 UTC**, about a day after the experiment started. The experiment was still running and collecting data when we took this snapshot.
 
-![Flagsmith results](docs/images/results.png)
+<img width="1240" height="1080" alt="results" src="https://github.com/user-attachments/assets/6bdffaa5-df5d-4b1d-808b-acdf9126e1d5" />
+
 
 ### Experiment (A/B)
 
@@ -247,7 +257,7 @@ Bear-Books-and-Brews/
 │   ├── Game.jsx     levels, summary, events
 │   ├── Home.jsx     map, shop button
 │   └── Tour.jsx     first-time tour
-├── docs/images/     results screenshot
+├── docs/images/     results and preview images
 ├── .env.example
 └── package.json
 ```
