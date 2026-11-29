@@ -14,7 +14,7 @@
 
 <br/>
 
-[Play the game](#-play-it) · [Demo video](#-demo) · [The experiment](#-the-experiment) · [Results](#-results) · [Run it](#-run-it-locally) · [Team](#-team)
+[Play the game](#play-it) · [Demo video](#demo) · [The experiment](#the-experiment) · [Results](#results) · [Run it](#run-it-locally) · [Team](#team)
 
 </div>
 
@@ -22,7 +22,7 @@
 
 ## Play it
 
-**Live game:** (http://bear-books-and-brews.vercel.app/)
+**Live game: [bear-books-and-brews.vercel.app](https://bear-books-and-brews.vercel.app/)**
 
 Open it in a normal browser window (not several private windows, which count as new visitors) and try to get as far as you can. It works on phone and desktop.
 
@@ -32,13 +32,13 @@ Open it in a normal browser window (not several private windows, which count as 
 
 Bear Books & Brews is a 16-level café game with a clear journey: **Landing → Map → Level → Result**. We built a reward shop into it, where players can buy **wallpapers, sticker sheets and labels**.
 
-But we didn't know three things:
+We didn't know three things:
 
 1. How many people find a game like this interesting enough to start?
 2. Of those, how many finish each section, and where do the rest leave?
 3. **Do the sticker and wallpaper rewards actually keep players engaged, or do players come only for the game?**
 
-In the current game the shop unlocks after **Level 12**. In a short test almost nobody will get that far, so we couldn't judge the rewards from the funnel alone. We needed to test them directly.
+In the original game the shop unlocks after **Level 12**. In a short test almost nobody will get that far, so we couldn't judge the rewards from the funnel alone. We needed to test them directly.
 
 ---
 
@@ -89,7 +89,7 @@ Visitor opens game → gets anonymous ID → clicks Play
         → game events sent with the same visitor ID → results in Flagsmith
 ```
 
-- **The flag decides, not hard-coded logic.** One value (the shop unlock level) is read from `shop_unlock`: 12 for `control`, 3 for `early_shop`.
+- **The flag decides, not hard-coded logic.** One value, the shop unlock level, is read from `shop_unlock`: 12 for `control`, 3 for `early_shop`.
 - **Exposure is recorded once, at the Play click**, because every visitor passes through it. The result is kept in state so every later screen uses the same version.
 - **Events are tied to the version** by the same anonymous visitor ID.
 - **Safe fallback.** If Flagsmith is slow or fails to load, the game falls back to `control`, so it never breaks.
@@ -112,7 +112,7 @@ Visitor opens game → gets anonymous ID → clicks Play
 
 ## Results
 
-> ⚠️ Fill this section in at the end of the experiment. Only write numbers you actually saw in Flagsmith.
+> Fill in the bracketed values from the Flagsmith results page and Vercel Analytics once the experiment has ended.
 
 ### Experiment (A/B)
 
@@ -122,7 +122,7 @@ Visitor opens game → gets anonymous ID → clicks Play
 |---|---|---|
 | Real visitors | [n] | [n] |
 | Completed Level 6 | [n] ([x]%) | [n] ([x]%) |
-| Lift | , | [x]% |
+| Lift | n/a | [x]% |
 | Win probability | [x]% | [x]% |
 
 **Decision:** [Winner: ___ / Inconclusive]. Rule applied: ship at about 95% win probability.
@@ -153,17 +153,29 @@ Visitor opens game → gets anonymous ID → clicks Play
 
 ---
 
+## What went wrong
+
+[Be honest. For example: low traffic, only a few days of data, very few players reaching later sections, tracking bugs we fixed along the way, anything about simulated traffic.]
+
+## How we would improve it
+
+- Run the test longer, with more real traffic.
+- Show a **sticker preview** on the landing page and map before the shop unlocks.
+- Add a **first-session goal** ("earn your first sticker sheet").
+- Add **milestone rewards** at Level 6 and Level 12.
+- Track **returning players**, not just first sessions.
+- Compare phone and desktop players.
 
 ---
 
 ## Demo
 
-[ADD DEMO VIDEO LINK HERE]
+**[ADD DEMO VIDEO LINK HERE]**
 
 **The story in the video**
 
 1. The question: *Do stickers and wallpapers keep players playing?*
-2. The game, and the two versions: locked shop (control) vs early-unlocked shop (`early_shop`)
+2. The game and the two versions: locked shop (control) vs early-unlocked shop (`early_shop`)
 3. How we used Flagsmith: the flag, the experiment setup, the metric and the events
 4. The results, the funnel, and the decision rule applied out loud
 5. Rolling out the winner with the same flag
@@ -217,9 +229,15 @@ VITE_FLAGSMITH_ENV_ID=<your client-side environment key>
 
 Use the **client-side** key only (Environment settings → SDK keys), never an admin or server key. Without a key the game still runs and falls back to `control`.
 
+**4. Start the game**
 
+```bash
+npm run dev
+```
 
-## Set up the Flagsmith experiment yourself
+To check a production build, run `npm run build`.
+
+### Set up the Flagsmith experiment yourself
 
 1. Create a project and enable the managed data warehouse on its environment (experiments need it).
 2. Create the multivariate flag `shop_unlock` with two **named** versions: `control` and `early_shop`. Make `control` the default.
@@ -231,7 +249,7 @@ Use the **client-side** key only (Environment settings → SDK keys), never an a
 
 ## Project structure
 
-> Update this to match your repo.
+Main files:
 
 ```
 Bear-Books-and-Brews/
@@ -253,9 +271,9 @@ Bear-Books-and-Brews/
 
 | Name | What they did |
 |---|---|
-| **Aastha** | Game design and build, UI, Vercel deployment and analytics,social post and submission  |
+| **Aastha** | Game design and build, UI, Vercel deployment and analytics, social post and submission |
 | **Durre Shehwar** | Flagsmith flag, metrics, experiment and event tracking, results and rollout |
-| **Shri ** | README,demo video |
+| **Rakshitha** | README, demo video |
 
 ---
 
