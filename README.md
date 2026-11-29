@@ -14,7 +14,7 @@
 
 <br/>
 
-[Play the game](#play-it) · [Demo video](#demo) · [The experiment](#the-experiment) · [Results](#results) · [Run it](#run-it-locally) · [Team](#team)
+[Play the game](#play-it) · [The experiment](#the-experiment) · [Results](#results) · [Run it](#run-it-locally) · [Team](#team)
 
 </div>
 
@@ -76,7 +76,7 @@ In the original game the shop unlocks after **Level 12**. In a short test almost
 |---|---|
 | `early_shop` wins | Rewards work as a motivator. Bring them forward. |
 | No difference | Players come for the game, not the stickers. |
-| Inconclusive | Not enough data. We say so honestly and use the funnel to show where players leave. |
+| Inconclusive | Not enough data. We say so honestly and use what we can see to explain where players leave. |
 
 ---
 
@@ -101,8 +101,8 @@ Visitor opens game → gets anonymous ID → clicks Play
 |---|---|
 | `play_clicked` | Play clicked on the landing page |
 | `level_started` | A level begins (with the level number) |
-| `day_completed` | Any level summary (level, customers served, stars). Used for the funnel. |
-| `level_6_completed` | Level 6 finished with at least one star (**primary metric**, sent once per visitor) |
+| `day_completed` | Any level summary (level, customers served, stars) |
+| `level_6_completed` | Level 6 finished with at least one star (**primary metric**) |
 | `shop_unlocked` | The first time the shop becomes open |
 | `shop_opened` | The player opens the Sticker Shop |
 | `store_bought` | A sticker, wallpaper or label is bought |
@@ -112,73 +112,59 @@ Visitor opens game → gets anonymous ID → clicks Play
 
 ## Results
 
-> Fill in the bracketed values from the Flagsmith results page and Vercel Analytics once the experiment has ended.
-
-### Experiment (A/B)
+These numbers come from the Flagsmith results page on **29 Nov 2026, 11:08 UTC**, about a day after the experiment started. The experiment was still running and collecting data when we took this snapshot.
 
 ![Flagsmith results](docs/images/results.png)
 
+### Experiment (A/B)
+
 | | control | early_shop |
 |---|---|---|
-| Real visitors | [n] | [n] |
-| Completed Level 6 | [n] ([x]%) | [n] ([x]%) |
-| Lift | n/a | [x]% |
-| Win probability | [x]% | [x]% |
+| Users enrolled (exposures) | 18 | 27 |
+| Completed Level 6 | 4 (22.2%) | 9 (33.3%) |
+| Difference vs control | baseline | +11.1 percentage points |
+| Win probability | not reported by Flagsmith yet | not reported by Flagsmith yet |
 
-**Decision:** [Winner: ___ / Inconclusive]. Rule applied: ship at about 95% win probability.
+In total **45 users** were enrolled. Flagsmith showed the status **"Collecting data"**: it had not yet reported a credible interval or a win probability, because the test had not gathered enough traffic for statistically meaningful results.
 
-**Possible explanation (a guess, not proven):** [one sentence]
+**Decision:** No winner is declared. Our rule was to ship a version only at about 95% win probability, and neither version has reached it, so we report the result as **inconclusive so far**.
 
-### Player funnel
+**What we can say:** `early_shop` is ahead on Level 6 completion (9 of 27 against 4 of 18), which points the way our hypothesis predicted. But with samples this small, a gap of this size could easily be chance, so we treat it as an early sign, not a finding.
 
-| Step | Players | % of visitors |
-|---|---|---|
-| Opened the game | [n] | 100% |
-| Clicked Play | [n] | [x]% |
-| Finished Level 1 | [n] | [x]% |
-| Finished Level 6 (end of section 1) | [n] | [x]% |
-| Finished Level 12 (end of section 2) | [n] | [x]% |
-| Finished Level 16 (end of section 3) | [n] | [x]% |
-| Opened the shop | [n] | [x]% |
-| Bought a sticker / wallpaper | [n] | [x]% |
+### Where players leave
 
-**What the funnel shows:** [where the biggest drop-off is, and what it suggests. For example, if most players leave before Level 12, the shop is too far away to matter in the control version.]
+The only step we can measure from the dashboard is Level 6. Across both versions, 13 of the 45 enrolled users (about 29%) completed it, so roughly 7 in 10 left before the end of section 1. That is the biggest drop-off we can see, and it suggests the early levels are where we lose most players, whichever version they got.
 
-**Do the rewards work?** [your honest answer from the data]
+Completing Level 6 is required to reach Level 12, so no more than 13 users could have got that far. In `control` the shop only opens after Level 12, so for almost every player it was out of reach. That is the gap this experiment was built to test.
 
-### Real vs simulated traffic
+### Do the rewards work?
 
-- **Real visitors:** [n], shared through [classmates, friends, family, WhatsApp/Discord, LinkedIn, ...]
-- **Simulated visits:** [n or "none"]. They use identities starting with `sim-` and are **excluded from every number above**, or reported separately where noted.
+It is too early to say. Early shop access looks promising: 33.3% of `early_shop` users completed Level 6, against 22.2% in `control`. But we only claim the rewards work if the data reaches our 95% win probability rule, and it has not yet. Our honest answer today is "a promising sign, not a result".
+
+### About the data
+
+- The numbers are users enrolled in Flagsmith. We have not separated real visitors from test or simulated visits, so treat them as indicative.
+- Flagsmith's warehouse had received 5,310 events across 17 event types, which is a lot for 45 enrolled users. Some may come from testing or repeated events.
+- Enrollment was about 40% `control` and 60% `early_shop`, not an even 50/50.
 
 ---
 
 ## What went wrong
 
-[Be honest. For example: low traffic, only a few days of data, very few players reaching later sections, tracking bugs we fixed along the way, anything about simulated traffic.]
+- **Too little data.** The experiment ran for about a day when we took the snapshot, with only 45 enrolled users. That is not enough for a win probability.
+- **Uneven split.** Enrollment drifted to about 40/60 instead of 50/50. With small numbers this may be chance, but we would check how visitors are assigned.
+- **Measurement gaps.** We could not read the funnel beyond Level 6 from the dashboard, so we can't say how many players reached Level 12 or the shop.
+- **Event counts.** The number of events is high compared with the number of users, so some of it is probably testing or repeated events. We would filter test traffic out from the start.
+- **Short timeline.** The experiment, tracking changes and write-up all happened within a few days of the hackathon.
 
 ## How we would improve it
 
-- Run the test longer, with more real traffic.
+- Run the test for longer, with more real traffic, before reading a result.
+- Label test and simulated visits from day one, and exclude them from results.
 - Show a **sticker preview** on the landing page and map before the shop unlocks.
 - Add a **first-session goal** ("earn your first sticker sheet").
 - Add **milestone rewards** at Level 6 and Level 12.
-- Track **returning players**, not just first sessions.
-- Compare phone and desktop players.
-
----
-
-## Demo
-
-**[ADD DEMO VIDEO LINK HERE]**
-
-**The story in the video**
-
-1. The question: *Do stickers and wallpapers keep players playing?*
-2. The game and the two versions: locked shop (control) vs early-unlocked shop (`early_shop`)
-3. How we used Flagsmith: the flag, the experiment setup, the metric and the events
-4. The results, the funnel, and the decision rule applied out loud
-5. Rolling out the winner with the same flag
+- Track **returning players**, not just first sessions, and compare phone and desktop.
 
 ---
 
@@ -261,6 +247,7 @@ Bear-Books-and-Brews/
 │   ├── Game.jsx     levels, summary, events
 │   ├── Home.jsx     map, shop button
 │   └── Tour.jsx     first-time tour
+├── docs/images/     results screenshot
 ├── .env.example
 └── package.json
 ```
