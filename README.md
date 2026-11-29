@@ -30,9 +30,9 @@ Open it in a normal browser window (not several private windows, which count as 
 
 ## Sneak peek
 
-<img width="1920" height="910" alt="Screenshot 2026-11-28 194756" src="https://github.com/user-attachments/assets/ca387fd5-b115-4e56-b44f-e0ccde5b3bc3" />
-<img width="1777" height="897" alt="Screenshot 2026-11-28 160941" src="https://github.com/user-attachments/assets/aef260c4-85cd-421c-ba74-6c0093789e9c" />
-<img width="1920" height="909" alt="Screenshot 2026-11-28 202840" src="https://github.com/user-attachments/assets/26ab108a-9a7f-4fa9-a3c8-a94cae30efeb" />
+<img width="500" height="auto" alt="Screenshot 2026-11-28 194756" src="https://github.com/user-attachments/assets/ca387fd5-b115-4e56-b44f-e0ccde5b3bc3" />
+<img width="500" height="auto" alt="Screenshot 2026-11-28 160941" src="https://github.com/user-attachments/assets/aef260c4-85cd-421c-ba74-6c0093789e9c" />
+<img width="500" height="auto" alt="Screenshot 2026-11-28 202840" src="https://github.com/user-attachments/assets/26ab108a-9a7f-4fa9-a3c8-a94cae30efeb" />
 
 
 ---
@@ -123,7 +123,7 @@ Visitor opens game → gets anonymous ID → clicks Play
 
 These numbers come from the Flagsmith results page on **29 Nov 2026, 11:08 UTC**, about a day after the experiment started. The experiment was still running and collecting data when we took this snapshot.
 
-<img width="1240" height="1080" alt="results" src="https://github.com/user-attachments/assets/6bdffaa5-df5d-4b1d-808b-acdf9126e1d5" />
+<img width="500" height="auto" alt="results" src="https://github.com/user-attachments/assets/6bdffaa5-df5d-4b1d-808b-acdf9126e1d5" />
 
 
 ### Experiment (A/B)
